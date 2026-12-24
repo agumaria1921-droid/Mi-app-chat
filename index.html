@@ -160,7 +160,7 @@ async function ask(c){bsy=1;draw(1);let sys=`Eres ${c.name}. Hablas con ${usr} e
 function rst(){let c=cs.find(x=>x.id===cid);if(c&&confirm("¿Reiniciar chat?")){c.messages=c.firstMessage?[{role:"assistant",content:c.firstMessage}]:[];sv();draw();}}
 function del(){let c=cs.find(x=>x.id===cid);if(c&&confirm("¿Borrar a "+c.name+"?")){cs=cs.filter(x=>x.id!==cid);sv();gm();}}
 $("in").addEventListener("keydown",e=>{if(e.key==="Enter")snd();});
-load();gt("h");
+load();cs.forEach((c,i)=>c.id=Number(c.id)||Date.now()+i);sv();gt("h");  
 </script>
 </body>
 </html>
