@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f0f14" />
+  <title>Mis Historias IA</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f0f14; color: #f1f1f5; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    header { background: #181822; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a2a3a; }
+    header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .btn { background: #7c3aed; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-sec { background: #2a2a3a; color: #e2e2ea; }
+    .btn-danger { background: #dc2626; }
+    .screen { flex: 1; overflow-y: auto; display: none; flex-direction: column; }
+    .screen.active { display: flex; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px; }
+    .card { background: #181822; border-radius: 16px; overflow: hidden; border: 1px solid #2a2a3a; cursor: pointer; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 170px; object-fit: cover; background: #262636; }
+    .card-info { padding: 10px; }
+    .card-info h3 { font-size: 15px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-info p { font-size: 12px; color: #a1a1b5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .empty { text-align: center; padding: 50px 24px; color: #8e8ea3; }
+    .empty p { margin-bottom: 16px; line-height: 1.5; }
+    .chat-header { background: #181822; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2a2a3a; }
+    .chat-header img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .chat-header .title { flex: 1; font-weight: 600; font-size: 16px; }
+    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 85%; padding: 11px 14px; border-radius: 16px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: #7c3aed; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: #222230; color: #f1f1f5; border-bottom-left-radius: 4px; }
+    .msg em { color: #c4b5fd; font-style: italic; }
+    .input-bar { background: #181822; padding: 10px; display: flex; gap: 8px; border-top: 1px solid #2a2a3a; }
+    .input-bar textarea { flex: 1; background: #0f0f14; color: #fff; border: 1px solid #2e2e40; border-radius: 12px; padding: 10px 12px; font-size: 15px; resize: none; max-height: 100px; outline: none; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.active { display: flex; }
+    .modal { background: #181822; border: 1px solid #2e2e40; border-radius: 16px; width: 100%; max-width: 420px; max-height: 90dvh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal h2 { font-size: 18px; }
+    label { font-size: 13px; color: #b8b8cc; display: block; margin-bottom: 4px; }
+    input, textarea, select { width: 100%; background: #0f0f14; color: #fff; border: 1px solid #2e2e40; border-radius: 10px; padding: 10px; font-size: 14px; outline: none; }
+    .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+    .preview-img { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; background: #262636; display: block; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA INICIO -->
+  <div id="homeScreen" class="screen active">
+    <header>
+      <h1>✨ Mis Historias</h1>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sec" onclick="openSettings()">⚙️</button>
+        <button class="btn" onclick="openCreator()">+ Nuevo</button>
+      </div>
+    </header>
+    <div id="charList" class="grid"></div>
+    <div id="emptyMsg" class="empty" style="display:none;">
+      <p>Aún no has creado ningún personaje.<br>Toca <b>+ Nuevo</b> para crear tu primera historia con foto realista.</p>
+      <button class="btn" onclick="openCreator()">Crear personaje</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA CHAT -->
+  <div id="chatScreen" class="screen">
+    <div class="chat-header">
+      <button class="btn btn-sec" onclick="goHome()">←</button>
+      <img id="chatAvatar" src="" alt="" />
+      <div id="chatName" class="title"></div>
+      <button class="btn btn-sec" onclick="resetChat()" title="Reiniciar chat">🔄</button>
+      <button class="btn btn-danger" onclick="deleteCurrentChar()" title="Borrar">🗑️</button>
+    </div>
+    <div id="messages" class="messages"></div>
+    <div class="input-bar">
+      <textarea id="msgInput" rows="1" placeholder="Escribe tu mensaje o *acción*..."></textarea>
+      <button id="sendBtn" class="btn" onclick="sendMessage()">Enviar</button>
+    </div>
+  </div>
+
+  <!-- MODAL CREAR PERSONAJE -->
+  <div id="creatorModal" class="modal-bg">
+    <div class="modal">
+      <h2>Crear personaje</h2>
+      <div>
+        <label>Foto del personaje (desde tu galería)</label>
+        <input type="file" id="charImgInput" accept="image/*" onchange="handleImage(event)" />
+        <img id="imgPreview" class="preview-img" style="display:none;" />
+      </div>
+      <div>
+        <label>Nombre</label>
+        <input type="text" id="charNameInput" placeholder="Ej: Gael, Matteo..." />
+      </div>
+      <div>
+        <label>Personalidad e historia (cómo es y qué relación tienen)</label>
+        <textarea id="charPromptInput" rows="4" placeholder="Ej: Eres un chico reservado, protector y apasionado por las motos. Hablas siempre en español de forma natural y dramática..."></textarea>
+      </div>
+      <div>
+        <label>Primer mensaje (escena inicial)</label>
+        <textarea id="charGreetingInput" rows="3" placeholder="Ej: *Te mira en silencio mientras se quita el casco* ¿Qué haces aquí a esta hora?"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn btn-sec" onclick="closeModal('creatorModal')">Cancelar</button>
+        <button class="btn" onclick="saveCharacter()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIGURACIÓN -->
+  <div id="settingsModal" class="modal-bg">
+    <div class="modal">
+      <h2>Configuración</h2>
+      <div>
+        <label>Tu clave de OpenRouter (se guarda solo en tu celular)</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." />
+      </div>
+      <div>
+        <label>Modelo gratuito de IA</label>
+        <select id="modelSelect">
+          <option value="openrouter/free">Automático Gratis (Recomendado)</option>
+          <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Gratis)</option>
+          <option value="google/gemma-3-27b-it:free">Gemma 3 27B (Gratis)</option>
+          <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 (Gratis)</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn btn-sec" onclick="closeModal('settingsModal')">Cerrar</button>
+        <button class="btn" onclick="saveSettings()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let chars = JSON.parse(localStorage.getItem('rp_chars') || '[]');
+  let apiKey = localStorage.getItem('rp_api_key') || '';
+  let model = localStorage.getItem('rp_model') || 'openrouter/free';
+  let currentId = null;
+  let tempImg = '';
+  const defaultAvatar = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="100%" height="100%" fill="%232e2e40"/><text x="50%" y="54%" font-size="60" text-anchor="middle" fill="%23a1a1b5">✨</text></svg>';
+
+  function renderHome() {
+    const list = document.getElementById('charList');
+    const empty = document.getElementById('emptyMsg');
+    list.innerHTML = '';
+    if (!chars.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    chars.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.onclick = () => openChat(c.id);
+      card.innerHTML = `<img src="${c.img || defaultAvatar}" /><div class="card-info"><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.prompt)}</p></div>`;
+      list.appendChild(card);
+    });
+  }
+
+  function handleImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const max = 280;
+        let w = img.width, h = img.height;
+        if (w > h && w > max) { h *= max / w; w = max; }
+        else if (h > max) { w *= max / h; h = max; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        tempImg = canvas.toDataURL('image/jpeg', 0.75);
+        const prev = document.getElementById('imgPreview');
+        prev.src = tempImg; prev.style.display = 'block';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openCreator() {
+    tempImg = '';
+    document.getElementById('charImgInput').value = '';
+    document.getElementById('imgPreview').style.display = 'none';
+    document.getElementById('charNameInput').value = '';
+    document.getElementById('charPromptInput').value = '';
+    document.getElementById('charGreetingInput').value = '';
+    document.getElementById('creatorModal').classList.add('active');
+  }
+
+  function saveCharacter() {
+    const name = document.getElementById('charNameInput').value.trim();
+    const prompt = document.getElementById('charPromptInput').value.trim();
+    const greeting = document.getElementById('charGreetingInput').value.trim();
+    if (!name || !prompt) return alert('Pon al menos el nombre y la personalidad.');
+    const newChar = {
+      id: Date.now().toString(),
+      name, prompt, greeting: greeting || `*Te mira esperando a que hables* Hola.`,
+      img: tempImg || defaultAvatar,
+      history: [{ role: 'assistant', content: greeting || `*Te mira esperando a que hables* Hola.` }]
+    };
+    chars.unshift(newChar);
+    localStorage.setItem('rp_chars', JSON.stringify(chars));
+    closeModal('creatorModal');
+    renderHome();
+    openChat(newChar.id);
+  }
+
+  function openChat(id) {
+    currentId = id;
+    const c = chars.find(x => x.id === id);
+    document.getElementById('chatAvatar').src = c.img || defaultAvatar;
+    document.getElementById('chatName').textContent = c.name;
+    document.getElementById('homeScreen').classList.remove('active');
+    document.getElementById('chatScreen').classList.add('active');
+    renderMessages();
+    if (!apiKey) openSettings();
+  }
+
+  function goHome() {
+    currentId = null;
+    document.getElementById('chatScreen').classList.remove('active');
+    document.getElementById('homeScreen').classList.add('active');
+    renderHome();
+  }
+
+  function formatText(text) {
+    return escapeHtml(text).replace(/\*(.*?)\*/g, '<em>$1</em>');
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function renderMessages() {
+    const c = chars.find(x => x.id === currentId);
+    const box = document.getElementById('messages');
+    box.innerHTML = '';
+    c.history.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
+      div.innerHTML = formatText(m.content);
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendMessage() {
+    if (!apiKey) { alert('Primero pega tu clave de OpenRouter en Configuración (⚙️).'); return openSettings(); }
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const c = chars.find(x => x.id === currentId);
+    c.history.push({ role: 'user', content: text });
+    input.value = '';
+    renderMessages();
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true; btn.textContent = '...';
+
+    try {
+      const sys = `Eres ${c.name}. ${c.prompt}\nResponde SIEMPRE en español, mantente en tu personaje, usa *asteriscos* para acciones y narra de forma envolvente y natural.`;
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: model,
+          messages: [{ role: 'system', content: sys }, ...c.history.slice(-20)]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message || 'Error de OpenRouter');
+      const reply = data.choices[0].message.content;
+      c.history.push({ role: 'assistant', content: reply });
+      localStorage.setItem('rp_chars', JSON.stringify(chars));
+      renderMessages();
+    } catch (err) {
+      alert('No pudo responder: ' + err.message + '\nPrueba cambiar el modelo en ⚙️ o revisar tu clave.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Enviar';
+    }
+  }
+
+  function resetChat() {
+    if (!confirm('¿Reiniciar esta historia desde el principio?')) return;
+    const c = chars.find(x => x.id === currentId);
+    c.history = [{ role: 'assistant', content: c.greeting }];
+    localStorage.setItem('rp_chars', JSON.stringify(chars));
+    renderMessages();
+  }
+
+  function deleteCurrentChar() {
+    if (!confirm('¿Eliminar este personaje y su chat?')) return;
+    chars = chars.filter(x => x.id !== currentId);
+    localStorage.setItem('rp_chars', JSON.stringify(chars));
+    goHome();
+  }
+
+  function openSettings() {
+    document.getElementById('apiKeyInput').value = apiKey;
+    document.getElementById('modelSelect').value = model;
+    document.getElementById('settingsModal').classList.add('active');
+  }
+
+  function saveSettings() {
+    apiKey = document.getElementById('apiKeyInput').value.trim();
+    model = document.getElementById('modelSelect').value;
+    localStorage.setItem('rp_api_key', apiKey);
+    localStorage.setItem('rp_model', model);
+    closeModal('settingsModal');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+  renderHome();
+</script>
+</body>
+</html>
