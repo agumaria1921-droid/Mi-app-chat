@@ -92,75 +92,81 @@ header h1{font-size:19px}
 <div id="c-sc" class="sc">
   <div id="cbg"></div><div id="cov"></div>
   <div id="ch">
-<div style="display:flex;align-items:center;gap:8px"><button class="ib" onclick="gm()">←</button><div class="cu" onclick="oPr(cid)"><img id="ca"/><div><b id="cn" style="font-size:15px"></b><div style="font-size:11px;color:#f5cbb5">Ver perfil ›</div></div></div></div>
-<div style="display:flex;gap:6px"><button class="ib" onclick="$('c-sc').classList.toggle('cln')">👁️</button><button class="ib" onclick="oEd()">✏️</button><button class="ib" onclick="rst()">🔄</button></div>
+    <div style="display:flex;align-items:center;gap:8px"><button class="ib" onclick="gm()">←</button><div class="cu" onclick="oPr(cid)"><img id="ca"/><div><b id="cn" style="font-size:15px"></b><div style="font-size:11px;color:#f5cbb5">Ver perfil ›</div></div></div></div>
+    <div style="display:flex;gap:6px"><button class="ib" onclick="$('c-sc').classList.toggle('cln')">👁️</button><button class="ib" onclick="oEd()">✏️</button><button class="ib" onclick="rst()">🔄</button></div>
+  </div>
+  <div id="ms"></div>
+  <div id="pb"><img id="pbi"/><span style="flex:1;font-size:13px">Foto lista</span><button class="ib" style="width:30px;height:30px" onclick="cPh()">✕</button></div>
+  <div id="cb">
+    <input id="cph" type="file" accept="image/*" style="display:none" onchange="pPh(event)"/>
+    <button class="ib" onclick="$('cph').click()">📷</button>
+    <button id="mic" class="ib" onclick="tMic()">🎤</button>
+    <input id="in" type="text" placeholder="Escribe o habla..."/>
+    <button class="btn" style="width:42px;height:42px;border-radius:50%;padding:0" onclick="snd()">➤</button>
+  </div>
 </div>
-<div id="ms"></div>
-<div id="pb"><img id="pbi"/><span style="flex:1;font-size:13px">Foto lista</span><button class="ib" style="width:30px;height:30px" onclick="cPh()">✕</button></div>
-<div id="cb">
-<input id="cph" type="file" accept="image/*" style="display:none" onchange="pPh(event)"/>
-<button class="ib" onclick="$('cph').click()">📷</button>
-<button id="mic" class="ib" onclick="tMic()">🎤</button>
-<input id="in" type="text" placeholder="Escribe o habla..."/>
-<button class="btn" style="width:42px;height:42px;border-radius:50%;padding:0" onclick="snd()">➤</button>
-</div>
-</div>
+
 <div id="m-set" class="bg"><div class="md">
-<h2>Configuración</h2>
-<div><label>Tu nombre</label><input id="su" type="text"/></div>
-<div><label>Clave OpenRouter</label><input id="sk" type="password" placeholder="sk-or-v1-..."/></div>
-<div><label>Modelo gratis</label><select id="sm"><option value="openrouter/free">Automático Gratis</option><option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B</option><option value="google/gemma-3-27b-it:free">Gemma 3 27B</option></select></div>
-<div class="ma"><button class="btn bs" onclick="cl('m-set')">Cerrar</button><button class="btn" onclick="sSet()">Guardar</button></div>
+  <h2>Configuración</h2>
+  <div><label>Tu nombre</label><input id="su" type="text"/></div>
+  <div><label>Clave OpenRouter</label><input id="sk" type="password" placeholder="sk-or-v1-..."/></div>
+  <div><label>Modelo gratis</label><select id="sm"><option value="openrouter/free">Automático Gratis</option><option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B</option><option value="google/gemma-3-27b-it:free">Gemma 3 27B</option></select></div>
+  <div class="ma"><button class="btn bs" onclick="cl('m-set')">Cerrar</button><button class="btn" onclick="sSet()">Guardar</button></div>
 </div></div>
+
 <div id="m-new" class="bg"><div class="md">
-<h2 id="nt">Crear personaje</h2>
-<div><label>Foto</label><input id="fp" type="file" accept="image/*"/></div>
-<div><label>Nombre</label><input id="fn" type="text" placeholder="Ej: Gael"/></div>
-<div><label>Etiquetas (con comas)</label><input id="ft" type="text" placeholder="Romántico, Músculo, Protector..."/></div>
-<div><label>Eslogan (opcional)</label><input id="fs" type="text"/></div>
-<div><label>Personalidad e historia</label><textarea id="fpr"></textarea></div>
-<div><label>Primer mensaje</label><textarea id="ff"></textarea></div>
-<div class="ma"><button class="btn bs" onclick="cl('m-new')">Cancelar</button><button class="btn" onclick="sCh()">Guardar</button></div>
+  <h2 id="nt">Crear personaje</h2>
+  <div><label>Foto</label><input id="fp" type="file" accept="image/*"/></div>
+  <div><label>Nombre</label><input id="fn" type="text" placeholder="Ej: Gael"/></div>
+  <div><label>Etiquetas (con comas)</label><input id="ft" type="text" placeholder="Romántico, Músculo, Protector..."/></div>
+  <div><label>Eslogan (opcional)</label><input id="fs" type="text"/></div>
+  <div><label>Personalidad e historia</label><textarea id="fpr"></textarea></div>
+  <div><label>Primer mensaje</label><textarea id="ff"></textarea></div>
+  <div class="ma"><button class="btn bs" onclick="cl('m-new')">Cancelar</button><button class="btn" onclick="sCh()">Guardar</button></div>
 </div></div>
+
 <script>
-const $=id=>document.getElementById(id),esc=t=>(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const $=id=>document.getElementById(id),esc=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 let key=localStorage.getItem("mh_apiKey")||"",mod=localStorage.getItem("mh_model")||"openrouter/free",usr=localStorage.getItem("mh_userName")||"Cielo",cs=[],cid=null,eid=null,tb="h",bsy=0,img=null,rc=null,onR=0;
 const DEF="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" fill="#2c160e"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e0916b" font-size="64">✨</text></svg>');
+const norm=(c,x)=>({id:String(c.id||Date.now()+x),name:String(c.name||c.nombre||"Personaje"),photo:c.photo||c.img||c.avatar||DEF,tags:Array.isArray(c.tags)?c.tags.join(", "):String(c.tags||""),slogan:String(c.slogan||""),persona:String(c.persona||c.desc||""),firstMessage:String(c.firstMessage||""),messages:Array.isArray(c.messages)?c.messages:[]});
+const getC=id=>cs.find(x=>String(x.id)===String(id));
 function load(){
-if(!key)for(let i=0;i<localStorage.length;i++){let v=localStorage.getItem(localStorage.key(i))||"";if(v.startsWith("sk-or-")){key=v;localStorage.setItem("mh_apiKey",key);break;}}
-try{cs=JSON.parse(localStorage.getItem("mh_chars")||"[]");}catch(e){cs=[];}
-if(!cs.length)for(let i=0;i<localStorage.length;i++){try{let p=JSON.parse(localStorage.getItem(localStorage.key(i))||"");if(Array.isArray(p)&&p[0]&&(p[0].name||p[0].nombre)){cs=p.map((c,x)=>({id:c.id||Date.now()+x,name:c.name||c.nombre,photo:c.photo||c.img||c.avatar||DEF,tags:c.tags||"",slogan:c.slogan||"",persona:c.persona||c.desc||"",firstMessage:c.firstMessage||"",messages:c.messages||[]}));sv();break;}}catch(e){}}
+  if(!key)for(let i=0;i<localStorage.length;i++){let v=localStorage.getItem(localStorage.key(i))||"";if(v.startsWith("sk-or-")){key=v;localStorage.setItem("mh_apiKey",key);break;}}
+  try{cs=JSON.parse(localStorage.getItem("mh_chars")||"[]");}catch(e){cs=[];}
+  if(!cs.length)for(let i=0;i<localStorage.length;i++){try{let p=JSON.parse(localStorage.getItem(localStorage.key(i))||"");if(Array.isArray(p)&&p[0]&&(p[0].name||p[0].nombre)){cs=p;break;}}catch(e){}}
+  cs=cs.map(norm);sv();
 }
 const sv=()=>localStorage.setItem("mh_chars",JSON.stringify(cs)),sh=id=>{document.querySelectorAll(".sc").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");},cl=id=>$(id).classList.remove("on");
 function gt(t){
-tb=t;["h","c","m"].forEach(x=>{$("t"+x).style.display=x===t?"block":"none";$("n"+x).classList.toggle("on",x===t);});
-$("mt").textContent={h:"✨ Mis Historias",c:"💬 Mis Chats",m:"👤 Mi Perfil"}[t];
-if(t==="h")$("th").innerHTML=cs.length?`<div class="grid">${cs.map(c=>`<div class="card" onclick="oPr(${c.id})"><img src="${c.photo||DEF}"/><div class="cg"><h3>${esc(c.name)}</h3><span>💬 ${(c.messages||[]).length} mensajes</span></div></div>`).join("")}</div>`:`<div class="emp"><p>Toca <b>+</b> abajo para crear tu primer personaje.</p><button class="btn" onclick="oNew()">Crear personaje</button></div>`;
-if(t==="c")$("tc").innerHTML=cs.length?cs.map(c=>{let l=(c.messages||[]).slice(-1)[0];return`<div class="row" onclick="oCh(${c.id})"><img src="${c.photo||DEF}"/><div class="ri"><h4>${esc(c.name)}</h4><p>${esc(l?(l.image?"📷 Foto":l.content):"Empezar...")}</p></div></div>`;}).join(""):`<div class="emp"><p>Aún no tienes chats.</p></div>`;
-if(t==="m")$("tm").innerHTML=`<div class="me"><div style="font-size:40px">✨</div><h2>${esc(usr)}</h2><p style="font-size:13px;color:var(--m)">${cs.length} personajes creados</p><button class="btn" onclick="oSet()">⚙️ Ajustes y Clave</button></div>`;
+  tb=t;["h","c","m"].forEach(x=>{$("t"+x).style.display=x===t?"block":"none";$("n"+x).classList.toggle("on",x===t);});
+  $("mt").textContent={h:"✨ Mis Historias",c:"💬 Mis Chats",m:"👤 Mi Perfil"}[t];
+  if(t==="h")$("th").innerHTML=cs.length?`<div class="grid">${cs.map(c=>`<div class="card" onclick="oPr('${c.id}')"><img src="${c.photo||DEF}"/><div class="cg"><h3>${esc(c.name)}</h3><span>💬 ${c.messages.length} mensajes</span></div></div>`).join("")}</div>`:`<div class="emp"><p>Toca <b>+</b> abajo para crear tu primer personaje.</p><button class="btn" onclick="oNew()">Crear personaje</button></div>`;
+  if(t==="c")$("tc").innerHTML=cs.length?cs.map(c=>{let l=c.messages.slice(-1)[0];return`<div class="row" onclick="oCh('${c.id}')"><img src="${c.photo||DEF}"/><div class="ri"><h4>${esc(c.name)}</h4><p>${esc(l?(l.image?"📷 Foto":l.content):"Empezar...")}</p></div></div>`;}).join(""):`<div class="emp"><p>Aún no tienes chats.</p></div>`;
+  if(t==="m")$("tm").innerHTML=`<div class="me"><div style="font-size:40px">✨</div><h2>${esc(usr)}</h2><p style="font-size:13px;color:var(--m)">${cs.length} personajes creados</p><button class="btn" onclick="oSet()">⚙️ Ajustes y Clave</button></div>`;
 }
-function oPr(id){cid=id;let c=cs.find(x=>x.id===id);if(!c)return;$("pi").src=c.photo||DEF;$("pn").textContent=c.name;let ts=(c.tags||"").split(",").map(x=>x.trim()).filter(Boolean);$("pt").innerHTML=ts.length?ts.map(x=>`<span class="tg">${esc(x)}</span>`).join(""):`<span class="tg" onclick="oEd()">+ Agregar etiquetas</span>`;$("psb").style.display=c.slogan?"block":"none";$("psl").textContent=c.slogan||"";$("ppr").textContent=c.persona||"Sin descripción.";sh("p-sc");}
-function oCh(id){cid=id;let c=cs.find(x=>x.id===id);if(!c)return;$("c-sc").classList.remove("cln");$("cn").textContent=c.name;$("ca").src=c.photo||DEF;$("cbg").style.backgroundImage=c.photo&&c.photo!==DEF?`url("${c.photo}")`:"none";cPh();sh("c-sc");draw();}
+function oPr(id){cid=String(id);let c=getC(cid);if(!c)return;$("pi").src=c.photo||DEF;$("pn").textContent=c.name;let ts=String(c.tags||"").split(",").map(x=>x.trim()).filter(Boolean);$("pt").innerHTML=ts.length?ts.map(x=>`<span class="tg">${esc(x)}</span>`).join(""):`<span class="tg" onclick="oEd()">+ Agregar etiquetas</span>`;$("psb").style.display=c.slogan?"block":"none";$("psl").textContent=c.slogan||"";$("ppr").textContent=c.persona||"Sin descripción.";sh("p-sc");}
+function oCh(id){cid=String(id);let c=getC(cid);if(!c)return;$("c-sc").classList.remove("cln");$("cn").textContent=c.name;$("ca").src=c.photo||DEF;$("cbg").style.backgroundImage=c.photo&&c.photo!==DEF?`url("${c.photo}")`:"none";cPh();sh("c-sc");draw();}
 function gm(){if(window.speechSynthesis)speechSynthesis.cancel();sh("m-sc");gt(tb);}
 function oSet(){$("su").value=usr;$("sk").value=key;$("sm").value=mod;$("m-set").classList.add("on");}
 function sSet(){usr=$("su").value.trim()||"Cielo";key=$("sk").value.trim();mod=$("sm").value;localStorage.setItem("mh_userName",usr);localStorage.setItem("mh_apiKey",key);localStorage.setItem("mh_model",mod);cl("m-set");if(tb==="m")gt("m");}
 function oNew(){eid=null;$("nt").textContent="Crear personaje";["fp","fn","ft","fs","fpr","ff"].forEach(i=>$(i).value="");$("m-new").classList.add("on");}
-function oEd(){let c=cs.find(x=>x.id===cid);if(!c)return;eid=c.id;$("nt").textContent="Editar a "+c.name;$("fp").value="";$("fn").value=c.name||"";$("ft").value=c.tags||"";$("fs").value=c.slogan||"";$("fpr").value=c.persona||"";$("ff").value=c.firstMessage||"";$("m-new").classList.add("on");}
+function oEd(){let c=getC(cid);if(!c)return;eid=c.id;$("nt").textContent="Editar a "+c.name;$("fp").value="";$("fn").value=c.name||"";$("ft").value=c.tags||"";$("fs").value=c.slogan||"";$("fpr").value=c.persona||"";$("ff").value=c.firstMessage||"";$("m-new").classList.add("on");}
 function cmp(f,mx=900){return new Promise(r=>{let fr=new FileReader();fr.onload=e=>{let im=new Image();im.onload=()=>{let w=im.width,h=im.height;if(w>mx||h>mx){if(w>h){h=Math.round(h*mx/w);w=mx;}else{w=Math.round(w*mx/h);h=mx;}}let cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);r(cv.toDataURL("image/jpeg",.8));};im.src=e.target.result;};fr.readAsDataURL(f);});}
-async function sCh(){let nm=$("fn").value.trim();if(!nm)return alert("Ponle un nombre.");let f=$("fp").files[0],ph=f?await cmp(f):null;if(eid){let c=cs.find(x=>x.id===eid);if(c){c.name=nm;c.tags=$("ft").value.trim();c.slogan=$("fs").value.trim();c.persona=$("fpr").value.trim();c.firstMessage=$("ff").value.trim();if(ph)c.photo=ph;sv();cl("m-new");oPr(c.id);}return;}let fm=$("ff").value.trim(),nc={id:Date.now(),name:nm,photo:ph||DEF,tags:$("ft").value.trim(),slogan:$("fs").value.trim(),persona:$("fpr").value.trim(),firstMessage:fm,messages:fm?[{role:"assistant",content:fm}]:[]};cs.unshift(nc);sv();cl("m-new");oPr(nc.id);}
+async function sCh(){let nm=$("fn").value.trim();if(!nm)return alert("Ponle un nombre.");let f=$("fp").files[0],ph=f?await cmp(f):null;if(eid){let c=getC(eid);if(c){c.name=nm;c.tags=$("ft").value.trim();c.slogan=$("fs").value.trim();c.persona=$("fpr").value.trim();c.firstMessage=$("ff").value.trim();if(ph)c.photo=ph;sv();cl("m-new");oPr(c.id);}return;}let fm=$("ff").value.trim(),nc={id:String(Date.now()),name:nm,photo:ph||DEF,tags:$("ft").value.trim(),slogan:$("fs").value.trim(),persona:$("fpr").value.trim(),firstMessage:fm,messages:fm?[{role:"assistant",content:fm}]:[]};cs.unshift(nc);sv();cl("m-new");oPr(nc.id);}
 async function pPh(e){let f=e.target.files[0];if(!f)return;img=await cmp(f,600);$("pbi").src=img;$("pb").classList.add("on");e.target.value="";}
 function cPh(){img=null;$("pb").classList.remove("on");}
 function tMic(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert("Usa Chrome para dictar por voz.");if(onR&&rc){rc.stop();return;}rc=new SR();rc.lang="es-CO";rc.onstart=()=>{onR=1;$("mic").classList.add("rec");};rc.onend=rc.onerror=()=>{onR=0;$("mic").classList.remove("rec");};rc.onresult=e=>{$("in").value+=($("in").value?" ":"")+e.results[0][0].transcript;};rc.start();}
-function spk(i){let c=cs.find(x=>x.id===cid);if(!c||!c.messages[i]||!window.speechSynthesis)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(c.messages[i].content.replace(/\*/g,""));u.lang="es-ES";speechSynthesis.speak(u);}
+function spk(i){let c=getC(cid);if(!c||!c.messages[i]||!window.speechSynthesis)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(c.messages[i].content.replace(/\*/g,""));u.lang="es-ES";speechSynthesis.speak(u);}
 const fmt=t=>esc(t).replace(/&quot;([^&]+?)&quot;/g,'<span class="d">"$1"</span>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,"<br>");
-function draw(tp=0){let c=cs.find(x=>x.id===cid),b=$("ms");if(!c)return;b.innerHTML=c.messages.map((m,i)=>`<div class="mw ${m.role==="user"?"u":"ai"}"><div class="mg ${m.role==="user"?"u":"ai"}">${m.image?`<img class="mi" src="${m.image}"/>`:""}${fmt(m.content)}</div>${i===c.messages.length-1&&m.role==="assistant"&&!tp?`<div class="mt"><button class="mb" onclick="spk(${i})">🔊 Escuchar</button><button class="mb" onclick="reg()">🔄 Otra</button></div>`:""}</div>`).join("")+(tp?`<div class="mw ai"><div class="mg ai"><em>${esc(c.name)} está escribiendo...</em></div></div>`:"");b.scrollTop=b.scrollHeight;}
-async function reg(){if(bsy)return;let c=cs.find(x=>x.id===cid);if(!c||c.messages.length<2)return;if(c.messages.slice(-1)[0].role==="assistant"){c.messages.pop();sv();await ask(c);}}
-async function snd(){if(bsy)return;let t=$("in").value.trim();if(!t&&!img)return;if(!key){alert("Pega tu clave en Configuración (⚙️).");gm();oSet();return;}let c=cs.find(x=>x.id===cid);c.messages.push({role:"user",content:t||"*Te envía una foto*",image:img});$("in").value="";cPh();sv();await ask(c);}
+function draw(tp=0){let c=getC(cid),b=$("ms");if(!c)return;b.innerHTML=c.messages.map((m,i)=>`<div class="mw ${m.role==="user"?"u":"ai"}"><div class="mg ${m.role==="user"?"u":"ai"}">${m.image?`<img class="mi" src="${m.image}"/>`:""}${fmt(m.content)}</div>${i===c.messages.length-1&&m.role==="assistant"&&!tp?`<div class="mt"><button class="mb" onclick="spk(${i})">🔊 Escuchar</button><button class="mb" onclick="reg()">🔄 Otra</button></div>`:""}</div>`).join("")+(tp?`<div class="mw ai"><div class="mg ai"><em>${esc(c.name)} está escribiendo...</em></div></div>`:"");b.scrollTop=b.scrollHeight;}
+async function reg(){if(bsy)return;let c=getC(cid);if(!c||c.messages.length<2)return;if(c.messages.slice(-1)[0].role==="assistant"){c.messages.pop();sv();await ask(c);}}
+async function snd(){if(bsy)return;let t=$("in").value.trim();if(!t&&!img)return;if(!key){alert("Pega tu clave en Configuración (⚙️).");gm();oSet();return;}let c=getC(cid);c.messages.push({role:"user",content:t||"*Te envía una foto*",image:img});$("in").value="";cPh();sv();await ask(c);}
 async function ask(c){bsy=1;draw(1);let sys=`Eres ${c.name}. Hablas con ${usr} en español natural e inmersivo. Rasgos: ${c.tags||""}. Historia: ${c.persona}. Usa comillas "..." para diálogos y *asteriscos* para acciones.`;try{let r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":location.href},body:JSON.stringify({model:mod,messages:[{role:"system",content:sys},...c.messages.slice(-18).map(m=>({role:m.role,content:m.image?"[Foto enviada] "+m.content:m.content}))]})});let d=await r.json();if(!r.ok||!d.choices)throw new Error(d.error?.message||"Error");c.messages.push({role:"assistant",content:d.choices[0].message.content.trim()});sv();}catch(e){c.messages.push({role:"assistant",content:`*(Error: ${e.message})*`});}bsy=0;draw(0);}
-function rst(){let c=cs.find(x=>x.id===cid);if(c&&confirm("¿Reiniciar chat?")){c.messages=c.firstMessage?[{role:"assistant",content:c.firstMessage}]:[];sv();draw();}}
-function del(){let c=cs.find(x=>x.id===cid);if(c&&confirm("¿Borrar a "+c.name+"?")){cs=cs.filter(x=>x.id!==cid);sv();gm();}}
+function rst(){let c=getC(cid);if(c&&confirm("¿Reiniciar chat?")){c.messages=c.firstMessage?[{role:"assistant",content:c.firstMessage}]:[];sv();draw();}}
+function del(){let c=getC(cid);if(c&&confirm("¿Borrar a "+c.name+"?")){cs=cs.filter(x=>String(x.id)!==String(cid));sv();gm();}}
 $("in").addEventListener("keydown",e=>{if(e.key==="Enter")snd();});
-load();cs.forEach((c,i)=>c.id=Number(c.id)||Date.now()+i);sv();gt("h");  
+load();gt("h");
 </script>
 </body>
 </html>
