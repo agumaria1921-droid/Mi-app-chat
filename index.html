@@ -3,312 +3,416 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f0f14" />
+  <meta name="theme-color" content="#140b08" />
   <title>Mis Historias IA</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0f0f14; color: #f1f1f5; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    header { background: #181822; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2a2a3a; }
-    header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .btn { background: #7c3aed; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .btn-sec { background: #2a2a3a; color: #e2e2ea; }
-    .btn-danger { background: #dc2626; }
-    .screen { flex: 1; overflow-y: auto; display: none; flex-direction: column; }
+    :root {
+      --bg-dark: #140b08;
+      --bg-card: #22130e;
+      --accent: #a65432;
+      --accent-soft: rgba(154, 78, 46, 0.78);
+      --accent-light: #e0916b;
+      --text-main: #fff8f4;
+      --text-soft: #e8d5c8;
+      --text-muted: #b89c8c;
+      --border: rgba(255, 224, 204, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; height: 100dvh; background: var(--bg-dark); color: var(--text-main); overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+
+    .screen { display: none; flex: 1; flex-direction: column; overflow: hidden; position: relative; }
     .screen.active { display: flex; }
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px; }
-    .card { background: #181822; border-radius: 16px; overflow: hidden; border: 1px solid #2a2a3a; cursor: pointer; display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 170px; object-fit: cover; background: #262636; }
-    .card-info { padding: 10px; }
-    .card-info h3 { font-size: 15px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-info p { font-size: 12px; color: #a1a1b5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .empty { text-align: center; padding: 50px 24px; color: #8e8ea3; }
-    .empty p { margin-bottom: 16px; line-height: 1.5; }
-    .chat-header { background: #181822; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2a2a3a; }
-    .chat-header img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-    .chat-header .title { flex: 1; font-weight: 600; font-size: 16px; }
-    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { max-width: 85%; padding: 11px 14px; border-radius: 16px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
-    .msg.user { align-self: flex-end; background: #7c3aed; color: #fff; border-bottom-right-radius: 4px; }
-    .msg.ai { align-self: flex-start; background: #222230; color: #f1f1f5; border-bottom-left-radius: 4px; }
-    .msg em { color: #c4b5fd; font-style: italic; }
-    .input-bar { background: #181822; padding: 10px; display: flex; gap: 8px; border-top: 1px solid #2a2a3a; }
-    .input-bar textarea { flex: 1; background: #0f0f14; color: #fff; border: 1px solid #2e2e40; border-radius: 12px; padding: 10px 12px; font-size: 15px; resize: none; max-height: 100px; outline: none; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+
+    .btn {
+      background: linear-gradient(135deg, #b85f38, #8c4223);
+      color: #fff; border: none; border-radius: 14px;
+      padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.9; }
+    .btn-sec { background: rgba(255, 255, 255, 0.1); color: var(--text-main); box-shadow: none; }
+    .icon-btn {
+      background: rgba(20, 11, 8, 0.58); color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; cursor: pointer; flex-shrink: 0;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* ================= BARRA SUPERIOR ================= */
+    header {
+      background: linear-gradient(180deg, #24130d 0%, #140b08 100%);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    header h1 { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+
+    /* ================= CONTENIDO CON PESTAÑAS ================= */
+    .tab-content { flex: 1; overflow-y: auto; padding: 14px 14px 86px 14px; }
+    .empty {
+      height: 100%; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; gap: 16px; color: var(--text-muted); padding: 24px;
+    }
+
+    /* Inicio: Grid estilo Tipsy */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card {
+      position: relative; height: 245px; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); cursor: pointer; background: var(--bg-card);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .card img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .card-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(16, 8, 5, 0.94) 0%, rgba(16, 8, 5, 0.3) 45%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 12px;
+    }
+    .card-grad h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 3px; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+    .card-meta { font-size: 11px; color: var(--text-soft); opacity: 0.9; }
+
+    /* Lista de Chats */
+    .chat-list { display: flex; flex-direction: column; gap: 10px; }
+    .chat-row {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      background: rgba(34, 19, 14, 0.85); border: 1px solid var(--border);
+      border-radius: 16px; cursor: pointer;
+    }
+    .chat-row img {
+      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: top;
+      border: 1.5px solid rgba(255, 210, 185, 0.5); flex-shrink: 0;
+    }
+    .chat-row-info { flex: 1; min-width: 0; }
+    .chat-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .chat-row-top h4 { font-size: 15px; color: #fff; font-weight: 700; }
+    .chat-row-top span { font-size: 11px; color: var(--text-muted); }
+    .chat-row-preview { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Mi Perfil */
+    .my-profile-card {
+      background: linear-gradient(145deg, #2c1710, #190d09);
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+      margin-bottom: 16px;
+    }
+    .my-avatar {
+      width: 82px; height: 82px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--accent-light); background: #2c160e;
+    }
+    .my-stats { display: flex; gap: 24px; margin-top: 6px; }
+    .my-stats div { display: flex; flex-direction: column; align-items: center; }
+    .my-stats b { font-size: 18px; color: #fff; }
+    .my-stats small { font-size: 12px; color: var(--text-muted); }
+
+    /* ================= BARRA INFERIOR ESTILO TIPSY ================= */
+    #bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: rgba(20, 11, 8, 0.96); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-around;
+      z-index: 20; backdrop-filter: blur(12px);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; cursor: pointer; padding: 6px 12px;
+    }
+    .nav-btn span.ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: #fff; font-weight: 600; }
+    .nav-add {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(135deg, #c96a40, #8c4223);
+      color: #fff; border: 2px solid #2b150e; font-size: 24px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(166, 84, 50, 0.5);
+    }
+
+    /* ================= PERFIL PERSONAJE ================= */
+    #profile-screen { background: #8f492c; }
+    #profile-scroll { flex: 1; overflow-y: auto; position: relative; }
+    .profile-hero { position: relative; width: 100%; height: 390px; overflow: hidden; }
+    .profile-hero img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .profile-hero-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(15,8,5,0.4) 0%, transparent 25%, rgba(143, 73, 44, 0.65) 75%, #8f492c 100%);
+    }
+    .profile-topbar {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 5;
+    }
+    .profile-body {
+      position: relative; z-index: 3; margin-top: -54px; padding: 0 16px 100px 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .profile-title { text-align: center; font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
+    .tags-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .tag-pill {
+      background: rgba(42, 18, 10, 0.48); color: #fff4ec;
+      border: 1px solid rgba(255, 228, 210, 0.22);
+      padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+      backdrop-filter: blur(6px);
+    }
+    .profile-card-box {
+      background: rgba(45, 20, 11, 0.35); border: 1px solid rgba(255, 230, 212, 0.16);
+      border-radius: 16px; padding: 14px 16px;
+    }
+    .profile-card-box h4 { font-size: 13px; color: #ffd9c2; margin-bottom: 6px; font-weight: 700; }
+    .profile-card-box p { font-size: 14px; line-height: 1.5; color: #fff5ee; white-space: pre-wrap; }
+    .profile-footer {
+      position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px 18px 16px;
+      background: linear-gradient(to top, #6e341d 60%, transparent 100%);
+      display: flex; gap: 10px; z-index: 10;
+    }
+    .profile-footer .btn { flex: 1; padding: 14px; font-size: 16px; border-radius: 24px; }
+
+    /* ================= CHAT ESTILO TIPSY ================= */
+    #chat-screen { background: #140b08; }
+    #chat-bg { position: absolute; inset: 0; background-size: cover; background-position: center top; z-index: 0; }
+    #chat-bg-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(18, 9, 6, 0.42) 0%, rgba(18, 9, 6, 0.12) 25%, rgba(18, 9, 6, 0.28) 65%, rgba(18, 9, 6, 0.72) 100%);
+      z-index: 1; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    #chat-header {
+      position: relative; z-index: 5; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(16, 8, 5, 0.72), transparent);
+    }
+    .chat-user {
+      display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer;
+      background: rgba(24, 12, 8, 0.48); padding: 4px 12px 4px 4px; border-radius: 26px;
+      border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+    }
+    .chat-user img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; border: 1.5px solid rgba(255, 210, 185, 0.75); }
+    .chat-user-info { display: flex; flex-direction: column; }
+    .chat-user-info span { font-weight: 700; font-size: 15px; color: #fff; line-height: 1.1; }
+    .chat-user-info small { font-size: 11px; color: #f5cbb5; }
+    .chat-actions { display: flex; gap: 6px; }
+
+    #messages {
+      position: relative; z-index: 3; flex: 1; overflow-y: auto;
+      padding: 90px 12px 14px 12px; display: flex; flex-direction: column; gap: 12px;
+      scroll-behavior: smooth; transition: opacity 0.25s ease;
+    }
+    .clean-view #messages, .clean-view #chat-input-bar, .clean-view #chat-bg-overlay { opacity: 0; pointer-events: none; }
+
+    .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
+    .msg-wrap.ai { align-self: flex-start; }
+    .msg-wrap.user { align-self: flex-end; }
+    .msg {
+      padding: 12px 14px; border-radius: 18px; font-size: 15px; line-height: 1.52;
+      word-wrap: break-word; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .msg.ai { background: var(--accent-soft); border: 1px solid rgba(255, 215, 190, 0.16); color: var(--text-soft); border-bottom-left-radius: 6px; }
+    .msg.user { background: rgba(26, 15, 11, 0.8); border: 1px solid rgba(255, 215, 190, 0.18); color: #fff; border-bottom-right-radius: 6px; }
+    .msg .dlg { color: #ffffff; font-weight: 700; }
+    .msg em { color: #f3d7c6; font-style: italic; }
+    .msg-img { width: 100%; max-width: 220px; border-radius: 12px; display: block; margin-bottom: 6px; }
+    .typing { font-style: italic; opacity: 0.9; }
+
+    .msg-tools { display: flex; gap: 8px; padding: 6px 4px 0 4px; flex-wrap: wrap; }
+    .msg-tool-btn {
+      background: rgba(20, 11, 8, 0.58); border: 1px solid rgba(255,255,255,0.14);
+      color: #f5dfd2; border-radius: 14px; padding: 5px 10px; font-size: 12px;
+      cursor: pointer; backdrop-filter: blur(6px);
+    }
+
+    #photo-preview-bar {
+      position: relative; z-index: 5; display: none; align-items: center; gap: 10px;
+      padding: 8px 14px; background: rgba(20, 11, 8, 0.85); border-top: 1px solid var(--border);
+    }
+    #photo-preview-bar.active { display: flex; }
+    #photo-preview-bar img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+    #photo-preview-bar span { flex: 1; font-size: 13px; color: var(--text-soft); }
+
+    #chat-input-bar {
+      position: relative; z-index: 5; padding: 8px 10px 14px 10px;
+      display: flex; gap: 7px; align-items: center;
+      background: linear-gradient(to top, rgba(16, 8, 5, 0.88), transparent);
+      transition: opacity 0.25s ease;
+    }
+    #msg-input {
+      flex: 1; min-width: 0; background: rgba(128, 66, 40, 0.54); color: #fff;
+      border: 1px solid rgba(255, 220, 200, 0.22); border-radius: 24px;
+      padding: 11px 14px; font-size: 15px; outline: none;
+      backdrop-filter: blur(12px);
+    }
+    #msg-input::placeholder { color: rgba(255, 232, 218, 0.72); }
+    .mic-recording { background: #dc2626 !important; border-color: #fca5a5 !important; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    #send-btn { width: 42px; height: 42px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+
+    /* ================= MODALES ================= */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 50; backdrop-filter: blur(5px);
+    }
     .modal-bg.active { display: flex; }
-    .modal { background: #181822; border: 1px solid #2e2e40; border-radius: 16px; width: 100%; max-width: 420px; max-height: 90dvh; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    .modal h2 { font-size: 18px; }
-    label { font-size: 13px; color: #b8b8cc; display: block; margin-bottom: 4px; }
-    input, textarea, select { width: 100%; background: #0f0f14; color: #fff; border: 1px solid #2e2e40; border-radius: 10px; padding: 10px; font-size: 14px; outline: none; }
-    .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
-    .preview-img { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; background: #262636; display: block; margin-top: 6px; }
+    .modal {
+      background: #20120d; border: 1px solid var(--border); border-radius: 20px;
+      width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto;
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h2 { font-size: 18px; color: #fff; }
+    .modal label { font-size: 13px; color: var(--text-soft); display: block; margin-bottom: 5px; }
+    .modal input[type="text"], .modal input[type="password"], .modal textarea, .modal select {
+      width: 100%; background: #140b08; color: #fff;
+      border: 1px solid rgba(255, 215, 190, 0.18); border-radius: 12px; padding: 10px 12px;
+      font-size: 14px; outline: none;
+    }
+    .modal textarea { min-height: 82px; resize: vertical; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+    .file-box { background: #140b08; border: 1px solid rgba(255, 215, 190, 0.18); border-radius: 12px; padding: 8px; }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA INICIO -->
-  <div id="homeScreen" class="screen active">
+  <!-- PANTALLA PRINCIPAL (CON PESTAÑAS INFERIORES) -->
+  <div id="main-screen" class="screen active">
     <header>
-      <h1>✨ Mis Historias</h1>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-sec" onclick="openSettings()">⚙️</button>
-        <button class="btn" onclick="openCreator()">+ Nuevo</button>
-      </div>
+      <h1 id="main-header-title">✨ Mis Historias</h1>
+      <button class="icon-btn" onclick="openSettings()" title="Configuración">⚙️</button>
     </header>
-    <div id="charList" class="grid"></div>
-    <div id="emptyMsg" class="empty" style="display:none;">
-      <p>Aún no has creado ningún personaje.<br>Toca <b>+ Nuevo</b> para crear tu primera historia con foto realista.</p>
-      <button class="btn" onclick="openCreator()">Crear personaje</button>
+
+    <div id="tab-home" class="tab-content"></div>
+    <div id="tab-chats" class="tab-content" style="display:none;"></div>
+    <div id="tab-me" class="tab-content" style="display:none;"></div>
+
+    <nav id="bottom-nav">
+      <button id="nav-home" class="nav-btn active" onclick="switchTab('home')">
+        <span class="ico">🏠</span><span>Inicio</span>
+      </button>
+      <button id="nav-chats" class="nav-btn" onclick="switchTab('chats')">
+        <span class="ico">💬</span><span>Chats</span>
+      </button>
+      <button class="nav-add" onclick="openCreator()" title="Crear personaje">+</button>
+      <button id="nav-me" class="nav-btn" onclick="switchTab('me')">
+        <span class="ico">👤</span><span>Perfil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- PANTALLA PERFIL DEL PERSONAJE -->
+  <div id="profile-screen" class="screen">
+    <div id="profile-scroll">
+      <div class="profile-hero">
+        <div class="profile-topbar">
+          <button class="icon-btn" onclick="goMain()">←</button>
+          <div style="display:flex; gap:8px;">
+            <button class="icon-btn" onclick="openEditor()" title="Editar">✏️</button>
+            <button class="icon-btn" style="background:rgba(185,28,28,0.75);" onclick="deleteCurrentChar()" title="Borrar">🗑️</button>
+          </div>
+        </div>
+        <img id="profile-img" src="" alt="" />
+        <div class="profile-hero-grad"></div>
+      </div>
+
+      <div class="profile-body">
+        <div id="profile-name" class="profile-title"></div>
+        <div id="profile-tags" class="tags-wrap"></div>
+
+        <div id="profile-slogan-box" class="profile-card-box" style="display:none;">
+          <h4>✦ Eslogan</h4>
+          <p id="profile-slogan"></p>
+        </div>
+
+        <div class="profile-card-box">
+          <h4>✦ Historia y personalidad</h4>
+          <p id="profile-persona"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-footer">
+      <button class="btn" onclick="openChat(currentCharId)">💬 Chatear ahora</button>
     </div>
   </div>
 
   <!-- PANTALLA CHAT -->
-  <div id="chatScreen" class="screen">
-    <div class="chat-header">
-      <button class="btn btn-sec" onclick="goHome()">←</button>
-      <img id="chatAvatar" src="" alt="" />
-      <div id="chatName" class="title"></div>
-      <button class="btn btn-sec" onclick="resetChat()" title="Reiniciar chat">🔄</button>
-      <button class="btn btn-danger" onclick="deleteCurrentChar()" title="Borrar">🗑️</button>
-    </div>
-    <div id="messages" class="messages"></div>
-    <div class="input-bar">
-      <textarea id="msgInput" rows="1" placeholder="Escribe tu mensaje o *acción*..."></textarea>
-      <button id="sendBtn" class="btn" onclick="sendMessage()">Enviar</button>
-    </div>
-  </div>
+  <div id="chat-screen" class="screen">
+    <div id="chat-bg"></div>
+    <div id="chat-bg-overlay"></div>
 
-  <!-- MODAL CREAR PERSONAJE -->
-  <div id="creatorModal" class="modal-bg">
-    <div class="modal">
-      <h2>Crear personaje</h2>
-      <div>
-        <label>Foto del personaje (desde tu galería)</label>
-        <input type="file" id="charImgInput" accept="image/*" onchange="handleImage(event)" />
-        <img id="imgPreview" class="preview-img" style="display:none;" />
+    <div id="chat-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="icon-btn" onclick="goMain()">←</button>
+        <div class="chat-user" onclick="openProfile(currentCharId)">
+          <img id="chat-avatar" src="" alt="" />
+          <div class="chat-user-info">
+            <span id="chat-name"></span>
+            <small>Ver perfil ›</small>
+          </div>
+        </div>
       </div>
-      <div>
-        <label>Nombre</label>
-        <input type="text" id="charNameInput" placeholder="Ej: Gael, Matteo..." />
+      <div class="chat-actions">
+        <button class="icon-btn" onclick="toggleCleanView()" title="Ver foto completa">👁️</button>
+        <button class="icon-btn" onclick="openEditor()" title="Editar">✏️</button>
+        <button class="icon-btn" onclick="resetChat()" title="Reiniciar chat">🔄</button>
       </div>
-      <div>
-        <label>Personalidad e historia (cómo es y qué relación tienen)</label>
-        <textarea id="charPromptInput" rows="4" placeholder="Ej: Eres un chico reservado, protector y apasionado por las motos. Hablas siempre en español de forma natural y dramática..."></textarea>
-      </div>
-      <div>
-        <label>Primer mensaje (escena inicial)</label>
-        <textarea id="charGreetingInput" rows="3" placeholder="Ej: *Te mira en silencio mientras se quita el casco* ¿Qué haces aquí a esta hora?"></textarea>
-      </div>
-      <div class="row">
-        <button class="btn btn-sec" onclick="closeModal('creatorModal')">Cancelar</button>
-        <button class="btn" onclick="saveCharacter()">Guardar</button>
-      </div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="photo-preview-bar">
+      <img id="photo-preview-img" src="" alt="" />
+      <span>Foto lista para enviar</span>
+      <button class="icon-btn" style="width:30px;height:30px;font-size:13px;" onclick="clearPendingPhoto()">✕</button>
+    </div>
+
+    <div id="chat-input-bar">
+      <input id="chat-photo-input" type="file" accept="image/*" style="display:none;" onchange="handleChatPhoto(event)" />
+      <button class="icon-btn" onclick="document.getElementById('chat-photo-input').click()" title="Enviar foto">📷</button>
+      <button id="mic-btn" class="icon-btn" onclick="toggleVoiceInput()" title="Hablar por micrófono">🎤</button>
+      <input id="msg-input" type="text" placeholder="Escribe o habla..." />
+      <button id="send-btn" class="btn" onclick="sendMessage()">➤</button>
     </div>
   </div>
 
   <!-- MODAL CONFIGURACIÓN -->
-  <div id="settingsModal" class="modal-bg">
+  <div id="settings-modal" class="modal-bg">
     <div class="modal">
       <h2>Configuración</h2>
       <div>
+        <label>Tu nombre en las historias</label>
+        <input id="user-name-input" type="text" placeholder="Ej: Cielo, Salo..." />
+      </div>
+      <div>
         <label>Tu clave de OpenRouter (se guarda solo en tu celular)</label>
-        <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." />
+        <input id="api-key-input" type="password" placeholder="sk-or-v1-..." />
       </div>
       <div>
         <label>Modelo gratuito de IA</label>
-        <select id="modelSelect">
+        <select id="model-select">
           <option value="openrouter/free">Automático Gratis (Recomendado)</option>
           <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Gratis)</option>
           <option value="google/gemma-3-27b-it:free">Gemma 3 27B (Gratis)</option>
-          <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 (Gratis)</option>
+          <option value="mistralai/mistral-small-3.1-24b-instruct:free">Mistral Small 24B (Gratis)</option>
         </select>
       </div>
-      <div class="row">
-        <button class="btn btn-sec" onclick="closeModal('settingsModal')">Cerrar</button>
+      <div class="modal-actions">
+        <button class="btn btn-sec" onclick="closeModal('settings-modal')">Cerrar</button>
         <button class="btn" onclick="saveSettings()">Guardar</button>
       </div>
     </div>
   </div>
 
-<script>
-  let chars = JSON.parse(localStorage.getItem('rp_chars') || '[]');
-  let apiKey = localStorage.getItem('rp_api_key') || '';
-  let model = localStorage.getItem('rp_model') || 'openrouter/free';
-  let currentId = null;
-  let tempImg = '';
-  const defaultAvatar = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="100%" height="100%" fill="%232e2e40"/><text x="50%" y="54%" font-size="60" text-anchor="middle" fill="%23a1a1b5">✨</text></svg>';
-
-  function renderHome() {
-    const list = document.getElementById('charList');
-    const empty = document.getElementById('emptyMsg');
-    list.innerHTML = '';
-    if (!chars.length) { empty.style.display = 'block'; return; }
-    empty.style.display = 'none';
-    chars.forEach(c => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.onclick = () => openChat(c.id);
-      card.innerHTML = `<img src="${c.img || defaultAvatar}" /><div class="card-info"><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.prompt)}</p></div>`;
-      list.appendChild(card);
-    });
-  }
-
-  function handleImage(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const max = 280;
-        let w = img.width, h = img.height;
-        if (w > h && w > max) { h *= max / w; w = max; }
-        else if (h > max) { w *= max / h; h = max; }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        tempImg = canvas.toDataURL('image/jpeg', 0.75);
-        const prev = document.getElementById('imgPreview');
-        prev.src = tempImg; prev.style.display = 'block';
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function openCreator() {
-    tempImg = '';
-    document.getElementById('charImgInput').value = '';
-    document.getElementById('imgPreview').style.display = 'none';
-    document.getElementById('charNameInput').value = '';
-    document.getElementById('charPromptInput').value = '';
-    document.getElementById('charGreetingInput').value = '';
-    document.getElementById('creatorModal').classList.add('active');
-  }
-
-  function saveCharacter() {
-    const name = document.getElementById('charNameInput').value.trim();
-    const prompt = document.getElementById('charPromptInput').value.trim();
-    const greeting = document.getElementById('charGreetingInput').value.trim();
-    if (!name || !prompt) return alert('Pon al menos el nombre y la personalidad.');
-    const newChar = {
-      id: Date.now().toString(),
-      name, prompt, greeting: greeting || `*Te mira esperando a que hables* Hola.`,
-      img: tempImg || defaultAvatar,
-      history: [{ role: 'assistant', content: greeting || `*Te mira esperando a que hables* Hola.` }]
-    };
-    chars.unshift(newChar);
-    localStorage.setItem('rp_chars', JSON.stringify(chars));
-    closeModal('creatorModal');
-    renderHome();
-    openChat(newChar.id);
-  }
-
-  function openChat(id) {
-    currentId = id;
-    const c = chars.find(x => x.id === id);
-    document.getElementById('chatAvatar').src = c.img || defaultAvatar;
-    document.getElementById('chatName').textContent = c.name;
-    document.getElementById('homeScreen').classList.remove('active');
-    document.getElementById('chatScreen').classList.add('active');
-    renderMessages();
-    if (!apiKey) openSettings();
-  }
-
-  function goHome() {
-    currentId = null;
-    document.getElementById('chatScreen').classList.remove('active');
-    document.getElementById('homeScreen').classList.add('active');
-    renderHome();
-  }
-
-  function formatText(text) {
-    return escapeHtml(text).replace(/\*(.*?)\*/g, '<em>$1</em>');
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-
-  function renderMessages() {
-    const c = chars.find(x => x.id === currentId);
-    const box = document.getElementById('messages');
-    box.innerHTML = '';
-    c.history.forEach(m => {
-      const div = document.createElement('div');
-      div.className = 'msg ' + (m.role === 'user' ? 'user' : 'ai');
-      div.innerHTML = formatText(m.content);
-      box.appendChild(div);
-    });
-    box.scrollTop = box.scrollHeight;
-  }
-
-  async function sendMessage() {
-    if (!apiKey) { alert('Primero pega tu clave de OpenRouter en Configuración (⚙️).'); return openSettings(); }
-    const input = document.getElementById('msgInput');
-    const text = input.value.trim();
-    if (!text) return;
-    const c = chars.find(x => x.id === currentId);
-    c.history.push({ role: 'user', content: text });
-    input.value = '';
-    renderMessages();
-    const btn = document.getElementById('sendBtn');
-    btn.disabled = true; btn.textContent = '...';
-
-    try {
-      const sys = `Eres ${c.name}. ${c.prompt}\nResponde SIEMPRE en español, mantente en tu personaje, usa *asteriscos* para acciones y narra de forma envolvente y natural.`;
-      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: model,
-          messages: [{ role: 'system', content: sys }, ...c.history.slice(-20)]
-        })
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error.message || 'Error de OpenRouter');
-      const reply = data.choices[0].message.content;
-      c.history.push({ role: 'assistant', content: reply });
-      localStorage.setItem('rp_chars', JSON.stringify(chars));
-      renderMessages();
-    } catch (err) {
-      alert('No pudo responder: ' + err.message + '\nPrueba cambiar el modelo en ⚙️ o revisar tu clave.');
-    } finally {
-      btn.disabled = false; btn.textContent = 'Enviar';
-    }
-  }
-
-  function resetChat() {
-    if (!confirm('¿Reiniciar esta historia desde el principio?')) return;
-    const c = chars.find(x => x.id === currentId);
-    c.history = [{ role: 'assistant', content: c.greeting }];
-    localStorage.setItem('rp_chars', JSON.stringify(chars));
-    renderMessages();
-  }
-
-  function deleteCurrentChar() {
-    if (!confirm('¿Eliminar este personaje y su chat?')) return;
-    chars = chars.filter(x => x.id !== currentId);
-    localStorage.setItem('rp_chars', JSON.stringify(chars));
-    goHome();
-  }
-
-  function openSettings() {
-    document.getElementById('apiKeyInput').value = apiKey;
-    document.getElementById('modelSelect').value = model;
-    document.getElementById('settingsModal').classList.add('active');
-  }
-
-  function saveSettings() {
-    apiKey = document.getElementById('apiKeyInput').value.trim();
-    model = document.getElementById('modelSelect').value;
-    localStorage.setItem('rp_api_key', apiKey);
-    localStorage.setItem('rp_model', model);
-    closeModal('settingsModal');
-  }
-
-  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-
-  renderHome();
-</script>
-</body>
-</html>
+  <!-- MODAL CREAR / EDITAR PERSONAJE -->
+  <div id="creator-modal" class="modal-bg">
+    <div class="modal">
+      <h2 id="creator-title">Crear personaje</h2>
+      <div>
+        <label>Foto del personaje (desde tu galería)</label>
+        <div class="file-box">
+          <input id="char-photo" type="file" accept="image/*" />
+        </div>
+      </div>
+      <div>
+        <label>Nombre</label>
+        <input id="char-name" type="text" placeholder="Ej: Gael, Matteo..." />
+      </div>
+      <div>
+        <label>Etiquetas (separadas por coma)</label>
+        <input id="char-tags" type="text" placeholder="Ej: Romántico, Músculo, Protector
