@@ -1,418 +1,166 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#140b08" />
-  <title>Mis Historias IA</title>
-  <style>
-    :root {
-      --bg-dark: #140b08;
-      --bg-card: #22130e;
-      --accent: #a65432;
-      --accent-soft: rgba(154, 78, 46, 0.78);
-      --accent-light: #e0916b;
-      --text-main: #fff8f4;
-      --text-soft: #e8d5c8;
-      --text-muted: #b89c8c;
-      --border: rgba(255, 224, 204, 0.14);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; height: 100dvh; background: var(--bg-dark); color: var(--text-main); overflow: hidden; }
-    body { display: flex; flex-direction: column; }
-
-    .screen { display: none; flex: 1; flex-direction: column; overflow: hidden; position: relative; }
-    .screen.active { display: flex; }
-
-    .btn {
-      background: linear-gradient(135deg, #b85f38, #8c4223);
-      color: #fff; border: none; border-radius: 14px;
-      padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    }
-    .btn:active { transform: scale(0.97); opacity: 0.9; }
-    .btn-sec { background: rgba(255, 255, 255, 0.1); color: var(--text-main); box-shadow: none; }
-    .icon-btn {
-      background: rgba(20, 11, 8, 0.58); color: #fff; border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center;
-      justify-content: center; font-size: 16px; cursor: pointer; flex-shrink: 0;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    }
-
-    /* ================= BARRA SUPERIOR ================= */
-    header {
-      background: linear-gradient(180deg, #24130d 0%, #140b08 100%);
-      padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      z-index: 10;
-    }
-    header h1 { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-
-    /* ================= CONTENIDO CON PESTAÑAS ================= */
-    .tab-content { flex: 1; overflow-y: auto; padding: 14px 14px 86px 14px; }
-    .empty {
-      height: 100%; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; text-align: center; gap: 16px; color: var(--text-muted); padding: 24px;
-    }
-
-    /* Inicio: Grid estilo Tipsy */
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .card {
-      position: relative; height: 245px; border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--border); cursor: pointer; background: var(--bg-card);
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-    }
-    .card img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-    .card-grad {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(16, 8, 5, 0.94) 0%, rgba(16, 8, 5, 0.3) 45%, transparent 100%);
-      display: flex; flex-direction: column; justify-content: flex-end; padding: 12px;
-    }
-    .card-grad h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 3px; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
-    .card-meta { font-size: 11px; color: var(--text-soft); opacity: 0.9; }
-
-    /* Lista de Chats */
-    .chat-list { display: flex; flex-direction: column; gap: 10px; }
-    .chat-row {
-      display: flex; align-items: center; gap: 12px; padding: 10px 12px;
-      background: rgba(34, 19, 14, 0.85); border: 1px solid var(--border);
-      border-radius: 16px; cursor: pointer;
-    }
-    .chat-row img {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: top;
-      border: 1.5px solid rgba(255, 210, 185, 0.5); flex-shrink: 0;
-    }
-    .chat-row-info { flex: 1; min-width: 0; }
-    .chat-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .chat-row-top h4 { font-size: 15px; color: #fff; font-weight: 700; }
-    .chat-row-top span { font-size: 11px; color: var(--text-muted); }
-    .chat-row-preview { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* Mi Perfil */
-    .my-profile-card {
-      background: linear-gradient(145deg, #2c1710, #190d09);
-      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
-      display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
-      margin-bottom: 16px;
-    }
-    .my-avatar {
-      width: 82px; height: 82px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--accent-light); background: #2c160e;
-    }
-    .my-stats { display: flex; gap: 24px; margin-top: 6px; }
-    .my-stats div { display: flex; flex-direction: column; align-items: center; }
-    .my-stats b { font-size: 18px; color: #fff; }
-    .my-stats small { font-size: 12px; color: var(--text-muted); }
-
-    /* ================= BARRA INFERIOR ESTILO TIPSY ================= */
-    #bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
-      background: rgba(20, 11, 8, 0.96); border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-around;
-      z-index: 20; backdrop-filter: blur(12px);
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--text-muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; cursor: pointer; padding: 6px 12px;
-    }
-    .nav-btn span.ico { font-size: 20px; line-height: 1; }
-    .nav-btn.active { color: #fff; font-weight: 600; }
-    .nav-add {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: linear-gradient(135deg, #c96a40, #8c4223);
-      color: #fff; border: 2px solid #2b150e; font-size: 24px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: 0 4px 14px rgba(166, 84, 50, 0.5);
-    }
-
-    /* ================= PERFIL PERSONAJE ================= */
-    #profile-screen { background: #8f492c; }
-    #profile-scroll { flex: 1; overflow-y: auto; position: relative; }
-    .profile-hero { position: relative; width: 100%; height: 390px; overflow: hidden; }
-    .profile-hero img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-    .profile-hero-grad {
-      position: absolute; inset: 0;
-      background: linear-gradient(to bottom, rgba(15,8,5,0.4) 0%, transparent 25%, rgba(143, 73, 44, 0.65) 75%, #8f492c 100%);
-    }
-    .profile-topbar {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center; z-index: 5;
-    }
-    .profile-body {
-      position: relative; z-index: 3; margin-top: -54px; padding: 0 16px 100px 16px;
-      display: flex; flex-direction: column; gap: 14px;
-    }
-    .profile-title { text-align: center; font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.45); }
-    .tags-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-    .tag-pill {
-      background: rgba(42, 18, 10, 0.48); color: #fff4ec;
-      border: 1px solid rgba(255, 228, 210, 0.22);
-      padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
-      backdrop-filter: blur(6px);
-    }
-    .profile-card-box {
-      background: rgba(45, 20, 11, 0.35); border: 1px solid rgba(255, 230, 212, 0.16);
-      border-radius: 16px; padding: 14px 16px;
-    }
-    .profile-card-box h4 { font-size: 13px; color: #ffd9c2; margin-bottom: 6px; font-weight: 700; }
-    .profile-card-box p { font-size: 14px; line-height: 1.5; color: #fff5ee; white-space: pre-wrap; }
-    .profile-footer {
-      position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px 18px 16px;
-      background: linear-gradient(to top, #6e341d 60%, transparent 100%);
-      display: flex; gap: 10px; z-index: 10;
-    }
-    .profile-footer .btn { flex: 1; padding: 14px; font-size: 16px; border-radius: 24px; }
-
-    /* ================= CHAT ESTILO TIPSY ================= */
-    #chat-screen { background: #140b08; }
-    #chat-bg { position: absolute; inset: 0; background-size: cover; background-position: center top; z-index: 0; }
-    #chat-bg-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to bottom, rgba(18, 9, 6, 0.42) 0%, rgba(18, 9, 6, 0.12) 25%, rgba(18, 9, 6, 0.28) 65%, rgba(18, 9, 6, 0.72) 100%);
-      z-index: 1; pointer-events: none; transition: opacity 0.25s ease;
-    }
-    #chat-header {
-      position: relative; z-index: 5; padding: 10px 12px;
-      display: flex; align-items: center; justify-content: space-between;
-      background: linear-gradient(to bottom, rgba(16, 8, 5, 0.72), transparent);
-    }
-    .chat-user {
-      display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer;
-      background: rgba(24, 12, 8, 0.48); padding: 4px 12px 4px 4px; border-radius: 26px;
-      border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(10px);
-    }
-    .chat-user img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: top; border: 1.5px solid rgba(255, 210, 185, 0.75); }
-    .chat-user-info { display: flex; flex-direction: column; }
-    .chat-user-info span { font-weight: 700; font-size: 15px; color: #fff; line-height: 1.1; }
-    .chat-user-info small { font-size: 11px; color: #f5cbb5; }
-    .chat-actions { display: flex; gap: 6px; }
-
-    #messages {
-      position: relative; z-index: 3; flex: 1; overflow-y: auto;
-      padding: 90px 12px 14px 12px; display: flex; flex-direction: column; gap: 12px;
-      scroll-behavior: smooth; transition: opacity 0.25s ease;
-    }
-    .clean-view #messages, .clean-view #chat-input-bar, .clean-view #chat-bg-overlay { opacity: 0; pointer-events: none; }
-
-    .msg-wrap { display: flex; flex-direction: column; max-width: 85%; }
-    .msg-wrap.ai { align-self: flex-start; }
-    .msg-wrap.user { align-self: flex-end; }
-    .msg {
-      padding: 12px 14px; border-radius: 18px; font-size: 15px; line-height: 1.52;
-      word-wrap: break-word; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    }
-    .msg.ai { background: var(--accent-soft); border: 1px solid rgba(255, 215, 190, 0.16); color: var(--text-soft); border-bottom-left-radius: 6px; }
-    .msg.user { background: rgba(26, 15, 11, 0.8); border: 1px solid rgba(255, 215, 190, 0.18); color: #fff; border-bottom-right-radius: 6px; }
-    .msg .dlg { color: #ffffff; font-weight: 700; }
-    .msg em { color: #f3d7c6; font-style: italic; }
-    .msg-img { width: 100%; max-width: 220px; border-radius: 12px; display: block; margin-bottom: 6px; }
-    .typing { font-style: italic; opacity: 0.9; }
-
-    .msg-tools { display: flex; gap: 8px; padding: 6px 4px 0 4px; flex-wrap: wrap; }
-    .msg-tool-btn {
-      background: rgba(20, 11, 8, 0.58); border: 1px solid rgba(255,255,255,0.14);
-      color: #f5dfd2; border-radius: 14px; padding: 5px 10px; font-size: 12px;
-      cursor: pointer; backdrop-filter: blur(6px);
-    }
-
-    #photo-preview-bar {
-      position: relative; z-index: 5; display: none; align-items: center; gap: 10px;
-      padding: 8px 14px; background: rgba(20, 11, 8, 0.85); border-top: 1px solid var(--border);
-    }
-    #photo-preview-bar.active { display: flex; }
-    #photo-preview-bar img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
-    #photo-preview-bar span { flex: 1; font-size: 13px; color: var(--text-soft); }
-
-    #chat-input-bar {
-      position: relative; z-index: 5; padding: 8px 10px 14px 10px;
-      display: flex; gap: 7px; align-items: center;
-      background: linear-gradient(to top, rgba(16, 8, 5, 0.88), transparent);
-      transition: opacity 0.25s ease;
-    }
-    #msg-input {
-      flex: 1; min-width: 0; background: rgba(128, 66, 40, 0.54); color: #fff;
-      border: 1px solid rgba(255, 220, 200, 0.22); border-radius: 24px;
-      padding: 11px 14px; font-size: 15px; outline: none;
-      backdrop-filter: blur(12px);
-    }
-    #msg-input::placeholder { color: rgba(255, 232, 218, 0.72); }
-    .mic-recording { background: #dc2626 !important; border-color: #fca5a5 !important; animation: pulse 1s infinite; }
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-    #send-btn { width: 42px; height: 42px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
-
-    /* ================= MODALES ================= */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
-      display: none; align-items: center; justify-content: center;
-      padding: 14px; z-index: 50; backdrop-filter: blur(5px);
-    }
-    .modal-bg.active { display: flex; }
-    .modal {
-      background: #20120d; border: 1px solid var(--border); border-radius: 20px;
-      width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto;
-      padding: 20px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .modal h2 { font-size: 18px; color: #fff; }
-    .modal label { font-size: 13px; color: var(--text-soft); display: block; margin-bottom: 5px; }
-    .modal input[type="text"], .modal input[type="password"], .modal textarea, .modal select {
-      width: 100%; background: #140b08; color: #fff;
-      border: 1px solid rgba(255, 215, 190, 0.18); border-radius: 12px; padding: 10px 12px;
-      font-size: 14px; outline: none;
-    }
-    .modal textarea { min-height: 82px; resize: vertical; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
-    .file-box { background: #140b08; border: 1px solid rgba(255, 215, 190, 0.18); border-radius: 12px; padding: 8px; }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#140b08"/>
+<title>Mis Historias</title>
+<style>
+:root{--bg:#140b08;--c:#22130e;--a:rgba(154,78,46,.8);--t:#fff8f4;--s:#e8d5c8;--m:#b89c8c;--b:rgba(255,224,204,.14)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;background:var(--bg);color:var(--t);overflow:hidden;display:flex;flex-direction:column}
+.sc{display:none;flex:1;flex-direction:column;overflow:hidden;position:relative}.sc.on{display:flex}
+.btn{background:linear-gradient(135deg,#b85f38,#8c4223);color:#fff;border:none;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.bs{background:rgba(255,255,255,.12)}
+.ib{background:rgba(20,11,8,.6);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex-shrink:0}
+header{background:linear-gradient(180deg,#24130d,#140b08);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b)}
+header h1{font-size:19px}
+.tab{flex:1;overflow-y:auto;padding:14px 14px 84px}
+.emp{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;color:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{position:relative;height:240px;border-radius:16px;overflow:hidden;border:1px solid var(--b);cursor:pointer;background:var(--c)}
+.card img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cg{position:absolute;inset:0;background:linear-gradient(to top,rgba(16,8,5,.94),rgba(16,8,5,.25) 45%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
+.cg h3{font-size:16px}.cg span{font-size:11px;color:var(--s)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--c);border:1px solid var(--b);border-radius:16px;margin-bottom:10px;cursor:pointer}
+.row img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0}
+.ri{flex:1;min-width:0}.ri h4{font-size:15px}.ri p{font-size:13px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me{background:linear-gradient(145deg,#2c1710,#190d09);border:1px solid var(--b);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#bn{position:fixed;bottom:0;left:0;right:0;height:64px;background:rgba(20,11,8,.96);border-top:1px solid var(--b);display:flex;align-items:center;justify-content:space-around;z-index:20}
+.nb{background:none;border:none;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;cursor:pointer;padding:6px 12px}
+.nb b{font-size:20px;font-weight:400}.nb.on{color:#fff}
+.na{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#c96a40,#8c4223);color:#fff;border:2px solid #2b150e;font-size:24px;cursor:pointer}
+#p-sc{background:#8f492c}#ps{flex:1;overflow-y:auto}
+.ph{position:relative;height:380px}.ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pg{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(15,8,5,.4),transparent 25%,rgba(143,73,44,.65) 75%,#8f492c)}
+.pt{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:5}
+.pb{position:relative;z-index:3;margin-top:-50px;padding:0 16px 96px;display:flex;flex-direction:column;gap:14px}
+.pn{text-align:center;font-size:26px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.tgs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.tg{background:rgba(42,18,10,.5);border:1px solid rgba(255,228,210,.22);padding:5px 12px;border-radius:20px;font-size:12px}
+.px{background:rgba(45,20,11,.36);border:1px solid rgba(255,230,212,.16);border-radius:16px;padding:14px}
+.px h4{font-size:13px;color:#ffd9c2;margin-bottom:6px}.px p{font-size:14px;line-height:1.5;white-space:pre-wrap}
+.pf{position:fixed;bottom:0;left:0;right:0;padding:12px 16px 18px;background:linear-gradient(to top,#6e341d 60%,transparent);z-index:10}
+.pf .btn{width:100%;padding:14px;font-size:16px;border-radius:24px}
+#cbg{position:absolute;inset:0;background-size:cover;background-position:center top;z-index:0}
+#cov{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(18,9,6,.45),rgba(18,9,6,.15) 28%,rgba(18,9,6,.3) 65%,rgba(18,9,6,.75));z-index:1;pointer-events:none}
+#ch{position:relative;z-index:5;padding:10px 12px;display:flex;align-items:center;justify-content:space-between}
+.cu{display:flex;align-items:center;gap:8px;cursor:pointer;background:rgba(24,12,8,.5);padding:4px 12px 4px 4px;border-radius:26px;border:1px solid rgba(255,255,255,.14)}
+.cu img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top}
+#ms{position:relative;z-index:3;flex:1;overflow-y:auto;padding:85px 12px 14px;display:flex;flex-direction:column;gap:12px}
+.cln #ms,.cln #cb,.cln #cov{opacity:0;pointer-events:none}
+.mw{display:flex;flex-direction:column;max-width:85%}.mw.ai{align-self:flex-start}.mw.u{align-self:flex-end}
+.mg{padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.5;word-wrap:break-word;backdrop-filter:blur(8px)}
+.mg.ai{background:var(--a);color:var(--s);border-bottom-left-radius:6px}
+.mg.u{background:rgba(26,15,11,.82);color:#fff;border-bottom-right-radius:6px}
+.mg .d{color:#fff;font-weight:700}.mg em{color:#f3d7c6;font-style:italic}
+.mi{width:100%;max-width:210px;border-radius:12px;display:block;margin-bottom:6px}
+.mt{display:flex;gap:7px;padding-top:6px;flex-wrap:wrap}
+.mb{background:rgba(20,11,8,.6);border:1px solid rgba(255,255,255,.15);color:#f5dfd2;border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer}
+#pb{position:relative;z-index:5;display:none;align-items:center;gap:10px;padding:8px 14px;background:rgba(20,11,8,.88)}
+#pb.on{display:flex}#pb img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+#cb{position:relative;z-index:5;padding:8px 10px 14px;display:flex;gap:7px;align-items:center;background:linear-gradient(to top,rgba(16,8,5,.88),transparent)}
+#in{flex:1;min-width:0;background:rgba(128,66,40,.55);color:#fff;border:1px solid rgba(255,220,200,.22);border-radius:24px;padding:11px 14px;font-size:15px;outline:none}
+#in::placeholder{color:rgba(255,232,218,.75)}.rec{background:#dc2626!important}
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}.bg.on{display:flex}
+.md{background:#20120d;border:1px solid var(--b);border-radius:20px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:11px}
+.md label{font-size:13px;color:var(--s);display:block;margin-bottom:4px}
+.md input,.md textarea,.md select{width:100%;background:#140b08;color:#fff;border:1px solid rgba(255,215,190,.18);border-radius:10px;padding:9px 11px;font-size:14px}
+.md textarea{min-height:74px}.ma{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+</style>
 </head>
 <body>
+<div id="m-sc" class="sc on">
+  <header><h1 id="mt">✨ Mis Historias</h1><button class="ib" onclick="oSet()">⚙️</button></header>
+  <div id="th" class="tab"></div><div id="tc" class="tab" style="display:none"></div><div id="tm" class="tab" style="display:none"></div>
+  <nav id="bn">
+    <button id="nh" class="nb on" onclick="gt('h')"><b>🏠</b>Inicio</button>
+    <button id="nc" class="nb" onclick="gt('c')"><b>💬</b>Chats</button>
+    <button class="na" onclick="oNew()">+</button>
+    <button id="nm" class="nb" onclick="gt('m')"><b>👤</b>Perfil</button>
+  </nav>
+</div>
 
-  <!-- PANTALLA PRINCIPAL (CON PESTAÑAS INFERIORES) -->
-  <div id="main-screen" class="screen active">
-    <header>
-      <h1 id="main-header-title">✨ Mis Historias</h1>
-      <button class="icon-btn" onclick="openSettings()" title="Configuración">⚙️</button>
-    </header>
-
-    <div id="tab-home" class="tab-content"></div>
-    <div id="tab-chats" class="tab-content" style="display:none;"></div>
-    <div id="tab-me" class="tab-content" style="display:none;"></div>
-
-    <nav id="bottom-nav">
-      <button id="nav-home" class="nav-btn active" onclick="switchTab('home')">
-        <span class="ico">🏠</span><span>Inicio</span>
-      </button>
-      <button id="nav-chats" class="nav-btn" onclick="switchTab('chats')">
-        <span class="ico">💬</span><span>Chats</span>
-      </button>
-      <button class="nav-add" onclick="openCreator()" title="Crear personaje">+</button>
-      <button id="nav-me" class="nav-btn" onclick="switchTab('me')">
-        <span class="ico">👤</span><span>Perfil</span>
-      </button>
-    </nav>
+<div id="p-sc" class="sc">
+  <div id="ps">
+    <div class="ph"><div class="pt"><button class="ib" onclick="gm()">←</button><div style="display:flex;gap:8px"><button class="ib" onclick="oEd()">✏️</button><button class="ib" style="background:#b91c1c" onclick="del()">🗑️</button></div></div><img id="pi"/><div class="pg"></div></div>
+    <div class="pb"><div id="pn" class="pn"></div><div id="pt" class="tgs"></div><div id="psb" class="px" style="display:none"><h4>✦ Eslogan</h4><p id="psl"></p></div><div class="px"><h4>✦ Historia y personalidad</h4><p id="ppr"></p></div></div>
   </div>
+  <div class="pf"><button class="btn" onclick="oCh(cid)">💬 Chatear ahora</button></div>
+</div>
 
-  <!-- PANTALLA PERFIL DEL PERSONAJE -->
-  <div id="profile-screen" class="screen">
-    <div id="profile-scroll">
-      <div class="profile-hero">
-        <div class="profile-topbar">
-          <button class="icon-btn" onclick="goMain()">←</button>
-          <div style="display:flex; gap:8px;">
-            <button class="icon-btn" onclick="openEditor()" title="Editar">✏️</button>
-            <button class="icon-btn" style="background:rgba(185,28,28,0.75);" onclick="deleteCurrentChar()" title="Borrar">🗑️</button>
-          </div>
-        </div>
-        <img id="profile-img" src="" alt="" />
-        <div class="profile-hero-grad"></div>
-      </div>
-
-      <div class="profile-body">
-        <div id="profile-name" class="profile-title"></div>
-        <div id="profile-tags" class="tags-wrap"></div>
-
-        <div id="profile-slogan-box" class="profile-card-box" style="display:none;">
-          <h4>✦ Eslogan</h4>
-          <p id="profile-slogan"></p>
-        </div>
-
-        <div class="profile-card-box">
-          <h4>✦ Historia y personalidad</h4>
-          <p id="profile-persona"></p>
-        </div>
-      </div>
-    </div>
-
-    <div class="profile-footer">
-      <button class="btn" onclick="openChat(currentCharId)">💬 Chatear ahora</button>
-    </div>
-  </div>
-
-  <!-- PANTALLA CHAT -->
-  <div id="chat-screen" class="screen">
-    <div id="chat-bg"></div>
-    <div id="chat-bg-overlay"></div>
-
-    <div id="chat-header">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button class="icon-btn" onclick="goMain()">←</button>
-        <div class="chat-user" onclick="openProfile(currentCharId)">
-          <img id="chat-avatar" src="" alt="" />
-          <div class="chat-user-info">
-            <span id="chat-name"></span>
-            <small>Ver perfil ›</small>
-          </div>
-        </div>
-      </div>
-      <div class="chat-actions">
-        <button class="icon-btn" onclick="toggleCleanView()" title="Ver foto completa">👁️</button>
-        <button class="icon-btn" onclick="openEditor()" title="Editar">✏️</button>
-        <button class="icon-btn" onclick="resetChat()" title="Reiniciar chat">🔄</button>
-      </div>
-    </div>
-
-    <div id="messages"></div>
-
-    <div id="photo-preview-bar">
-      <img id="photo-preview-img" src="" alt="" />
-      <span>Foto lista para enviar</span>
-      <button class="icon-btn" style="width:30px;height:30px;font-size:13px;" onclick="clearPendingPhoto()">✕</button>
-    </div>
-
-    <div id="chat-input-bar">
-      <input id="chat-photo-input" type="file" accept="image/*" style="display:none;" onchange="handleChatPhoto(event)" />
-      <button class="icon-btn" onclick="document.getElementById('chat-photo-input').click()" title="Enviar foto">📷</button>
-      <button id="mic-btn" class="icon-btn" onclick="toggleVoiceInput()" title="Hablar por micrófono">🎤</button>
-      <input id="msg-input" type="text" placeholder="Escribe o habla..." />
-      <button id="send-btn" class="btn" onclick="sendMessage()">➤</button>
-    </div>
-  </div>
-
-  <!-- MODAL CONFIGURACIÓN -->
-  <div id="settings-modal" class="modal-bg">
-    <div class="modal">
-      <h2>Configuración</h2>
-      <div>
-        <label>Tu nombre en las historias</label>
-        <input id="user-name-input" type="text" placeholder="Ej: Cielo, Salo..." />
-      </div>
-      <div>
-        <label>Tu clave de OpenRouter (se guarda solo en tu celular)</label>
-        <input id="api-key-input" type="password" placeholder="sk-or-v1-..." />
-      </div>
-      <div>
-        <label>Modelo gratuito de IA</label>
-        <select id="model-select">
-          <option value="openrouter/free">Automático Gratis (Recomendado)</option>
-          <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Gratis)</option>
-          <option value="google/gemma-3-27b-it:free">Gemma 3 27B (Gratis)</option>
-          <option value="mistralai/mistral-small-3.1-24b-instruct:free">Mistral Small 24B (Gratis)</option>
-        </select>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-sec" onclick="closeModal('settings-modal')">Cerrar</button>
-        <button class="btn" onclick="saveSettings()">Guardar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL CREAR / EDITAR PERSONAJE -->
-  <div id="creator-modal" class="modal-bg">
-    <div class="modal">
-      <h2 id="creator-title">Crear personaje</h2>
-      <div>
-        <label>Foto del personaje (desde tu galería)</label>
-        <div class="file-box">
-          <input id="char-photo" type="file" accept="image/*" />
-        </div>
-      </div>
-      <div>
-        <label>Nombre</label>
-        <input id="char-name" type="text" placeholder="Ej: Gael, Matteo..." />
-      </div>
-      <div>
-        <label>Etiquetas (separadas por coma)</label>
-        <input id="char-tags" type="text" placeholder="Ej: Romántico, Músculo, Protector
+<div id="c-sc" class="sc">
+  <div id="cbg"></div><div id="cov"></div>
+  <div id="ch">
+<div style="display:flex;align-items:center;gap:8px"><button class="ib" onclick="gm()">←</button><div class="cu" onclick="oPr(cid)"><img id="ca"/><div><b id="cn" style="font-size:15px"></b><div style="font-size:11px;color:#f5cbb5">Ver perfil ›</div></div></div></div>
+<div style="display:flex;gap:6px"><button class="ib" onclick="$('c-sc').classList.toggle('cln')">👁️</button><button class="ib" onclick="oEd()">✏️</button><button class="ib" onclick="rst()">🔄</button></div>
+</div>
+<div id="ms"></div>
+<div id="pb"><img id="pbi"/><span style="flex:1;font-size:13px">Foto lista</span><button class="ib" style="width:30px;height:30px" onclick="cPh()">✕</button></div>
+<div id="cb">
+<input id="cph" type="file" accept="image/*" style="display:none" onchange="pPh(event)"/>
+<button class="ib" onclick="$('cph').click()">📷</button>
+<button id="mic" class="ib" onclick="tMic()">🎤</button>
+<input id="in" type="text" placeholder="Escribe o habla..."/>
+<button class="btn" style="width:42px;height:42px;border-radius:50%;padding:0" onclick="snd()">➤</button>
+</div>
+</div>
+<div id="m-set" class="bg"><div class="md">
+<h2>Configuración</h2>
+<div><label>Tu nombre</label><input id="su" type="text"/></div>
+<div><label>Clave OpenRouter</label><input id="sk" type="password" placeholder="sk-or-v1-..."/></div>
+<div><label>Modelo gratis</label><select id="sm"><option value="openrouter/free">Automático Gratis</option><option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B</option><option value="google/gemma-3-27b-it:free">Gemma 3 27B</option></select></div>
+<div class="ma"><button class="btn bs" onclick="cl('m-set')">Cerrar</button><button class="btn" onclick="sSet()">Guardar</button></div>
+</div></div>
+<div id="m-new" class="bg"><div class="md">
+<h2 id="nt">Crear personaje</h2>
+<div><label>Foto</label><input id="fp" type="file" accept="image/*"/></div>
+<div><label>Nombre</label><input id="fn" type="text" placeholder="Ej: Gael"/></div>
+<div><label>Etiquetas (con comas)</label><input id="ft" type="text" placeholder="Romántico, Músculo, Protector..."/></div>
+<div><label>Eslogan (opcional)</label><input id="fs" type="text"/></div>
+<div><label>Personalidad e historia</label><textarea id="fpr"></textarea></div>
+<div><label>Primer mensaje</label><textarea id="ff"></textarea></div>
+<div class="ma"><button class="btn bs" onclick="cl('m-new')">Cancelar</button><button class="btn" onclick="sCh()">Guardar</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id),esc=t=>(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let key=localStorage.getItem("mh_apiKey")||"",mod=localStorage.getItem("mh_model")||"openrouter/free",usr=localStorage.getItem("mh_userName")||"Cielo",cs=[],cid=null,eid=null,tb="h",bsy=0,img=null,rc=null,onR=0;
+const DEF="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" fill="#2c160e"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e0916b" font-size="64">✨</text></svg>');
+function load(){
+if(!key)for(let i=0;i<localStorage.length;i++){let v=localStorage.getItem(localStorage.key(i))||"";if(v.startsWith("sk-or-")){key=v;localStorage.setItem("mh_apiKey",key);break;}}
+try{cs=JSON.parse(localStorage.getItem("mh_chars")||"[]");}catch(e){cs=[];}
+if(!cs.length)for(let i=0;i<localStorage.length;i++){try{let p=JSON.parse(localStorage.getItem(localStorage.key(i))||"");if(Array.isArray(p)&&p[0]&&(p[0].name||p[0].nombre)){cs=p.map((c,x)=>({id:c.id||Date.now()+x,name:c.name||c.nombre,photo:c.photo||c.img||c.avatar||DEF,tags:c.tags||"",slogan:c.slogan||"",persona:c.persona||c.desc||"",firstMessage:c.firstMessage||"",messages:c.messages||[]}));sv();break;}}catch(e){}}
+}
+const sv=()=>localStorage.setItem("mh_chars",JSON.stringify(cs)),sh=id=>{document.querySelectorAll(".sc").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");},cl=id=>$(id).classList.remove("on");
+function gt(t){
+tb=t;["h","c","m"].forEach(x=>{$("t"+x).style.display=x===t?"block":"none";$("n"+x).classList.toggle("on",x===t);});
+$("mt").textContent={h:"✨ Mis Historias",c:"💬 Mis Chats",m:"👤 Mi Perfil"}[t];
+if(t==="h")$("th").innerHTML=cs.length?`<div class="grid">${cs.map(c=>`<div class="card" onclick="oPr(${c.id})"><img src="${c.photo||DEF}"/><div class="cg"><h3>${esc(c.name)}</h3><span>💬 ${(c.messages||[]).length} mensajes</span></div></div>`).join("")}</div>`:`<div class="emp"><p>Toca <b>+</b> abajo para crear tu primer personaje.</p><button class="btn" onclick="oNew()">Crear personaje</button></div>`;
+if(t==="c")$("tc").innerHTML=cs.length?cs.map(c=>{let l=(c.messages||[]).slice(-1)[0];return`<div class="row" onclick="oCh(${c.id})"><img src="${c.photo||DEF}"/><div class="ri"><h4>${esc(c.name)}</h4><p>${esc(l?(l.image?"📷 Foto":l.content):"Empezar...")}</p></div></div>`;}).join(""):`<div class="emp"><p>Aún no tienes chats.</p></div>`;
+if(t==="m")$("tm").innerHTML=`<div class="me"><div style="font-size:40px">✨</div><h2>${esc(usr)}</h2><p style="font-size:13px;color:var(--m)">${cs.length} personajes creados</p><button class="btn" onclick="oSet()">⚙️ Ajustes y Clave</button></div>`;
+}
+function oPr(id){cid=id;let c=cs.find(x=>x.id===id);if(!c)return;$("pi").src=c.photo||DEF;$("pn").textContent=c.name;let ts=(c.tags||"").split(",").map(x=>x.trim()).filter(Boolean);$("pt").innerHTML=ts.length?ts.map(x=>`<span class="tg">${esc(x)}</span>`).join(""):`<span class="tg" onclick="oEd()">+ Agregar etiquetas</span>`;$("psb").style.display=c.slogan?"block":"none";$("psl").textContent=c.slogan||"";$("ppr").textContent=c.persona||"Sin descripción.";sh("p-sc");}
+function oCh(id){cid=id;let c=cs.find(x=>x.id===id);if(!c)return;$("c-sc").classList.remove("cln");$("cn").textContent=c.name;$("ca").src=c.photo||DEF;$("cbg").style.backgroundImage=c.photo&&c.photo!==DEF?`url("${c.photo}")`:"none";cPh();sh("c-sc");draw();}
+function gm(){if(window.speechSynthesis)speechSynthesis.cancel();sh("m-sc");gt(tb);}
+function oSet(){$("su").value=usr;$("sk").value=key;$("sm").value=mod;$("m-set").classList.add("on");}
+function sSet(){usr=$("su").value.trim()||"Cielo";key=$("sk").value.trim();mod=$("sm").value;localStorage.setItem("mh_userName",usr);localStorage.setItem("mh_apiKey",key);localStorage.setItem("mh_model",mod);cl("m-set");if(tb==="m")gt("m");}
+function oNew(){eid=null;$("nt").textContent="Crear personaje";["fp","fn","ft","fs","fpr","ff"].forEach(i=>$(i).value="");$("m-new").classList.add("on");}
+function oEd(){let c=cs.find(x=>x.id===cid);if(!c)return;eid=c.id;$("nt").textContent="Editar a "+c.name;$("fp").value="";$("fn").value=c.name||"";$("ft").value=c.tags||"";$("fs").value=c.slogan||"";$("fpr").value=c.persona||"";$("ff").value=c.firstMessage||"";$("m-new").classList.add("on");}
+function cmp(f,mx=900){return new Promise(r=>{let fr=new FileReader();fr.onload=e=>{let im=new Image();im.onload=()=>{let w=im.width,h=im.height;if(w>mx||h>mx){if(w>h){h=Math.round(h*mx/w);w=mx;}else{w=Math.round(w*mx/h);h=mx;}}let cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);r(cv.toDataURL("image/jpeg",.8));};im.src=e.target.result;};fr.readAsDataURL(f);});}
+async function sCh(){let nm=$("fn").value.trim();if(!nm)return alert("Ponle un nombre.");let f=$("fp").files[0],ph=f?await cmp(f):null;if(eid){let c=cs.find(x=>x.id===eid);if(c){c.name=nm;c.tags=$("ft").value.trim();c.slogan=$("fs").value.trim();c.persona=$("fpr").value.trim();c.firstMessage=$("ff").value.trim();if(ph)c.photo=ph;sv();cl("m-new");oPr(c.id);}return;}let fm=$("ff").value.trim(),nc={id:Date.now(),name:nm,photo:ph||DEF,tags:$("ft").value.trim(),slogan:$("fs").value.trim(),persona:$("fpr").value.trim(),firstMessage:fm,messages:fm?[{role:"assistant",content:fm}]:[]};cs.unshift(nc);sv();cl("m-new");oPr(nc.id);}
+async function pPh(e){let f=e.target.files[0];if(!f)return;img=await cmp(f,600);$("pbi").src=img;$("pb").classList.add("on");e.target.value="";}
+function cPh(){img=null;$("pb").classList.remove("on");}
+function tMic(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert("Usa Chrome para dictar por voz.");if(onR&&rc){rc.stop();return;}rc=new SR();rc.lang="es-CO";rc.onstart=()=>{onR=1;$("mic").classList.add("rec");};rc.onend=rc.onerror=()=>{onR=0;$("mic").classList.remove("rec");};rc.onresult=e=>{$("in").value+=($("in").value?" ":"")+e.results[0][0].transcript;};rc.start();}
+function spk(i){let c=cs.find(x=>x.id===cid);if(!c||!c.messages[i]||!window.speechSynthesis)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(c.messages[i].content.replace(/\*/g,""));u.lang="es-ES";speechSynthesis.speak(u);}
+const fmt=t=>esc(t).replace(/&quot;([^&]+?)&quot;/g,'<span class="d">"$1"</span>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\n/g,"<br>");
+function draw(tp=0){let c=cs.find(x=>x.id===cid),b=$("ms");if(!c)return;b.innerHTML=c.messages.map((m,i)=>`<div class="mw ${m.role==="user"?"u":"ai"}"><div class="mg ${m.role==="user"?"u":"ai"}">${m.image?`<img class="mi" src="${m.image}"/>`:""}${fmt(m.content)}</div>${i===c.messages.length-1&&m.role==="assistant"&&!tp?`<div class="mt"><button class="mb" onclick="spk(${i})">🔊 Escuchar</button><button class="mb" onclick="reg()">🔄 Otra</button></div>`:""}</div>`).join("")+(tp?`<div class="mw ai"><div class="mg ai"><em>${esc(c.name)} está escribiendo...</em></div></div>`:"");b.scrollTop=b.scrollHeight;}
+async function reg(){if(bsy)return;let c=cs.find(x=>x.id===cid);if(!c||c.messages.length<2)return;if(c.messages.slice(-1)[0].role==="assistant"){c.messages.pop();sv();await ask(c);}}
+async function snd(){if(bsy)return;let t=$("in").value.trim();if(!t&&!img)return;if(!key){alert("Pega tu clave en Configuración (⚙️).");gm();oSet();return;}let c=cs.find(x=>x.id===cid);c.messages.push({role:"user",content:t||"*Te envía una foto*",image:img});$("in").value="";cPh();sv();await ask(c);}
+async function ask(c){bsy=1;draw(1);let sys=`Eres ${c.name}. Hablas con ${usr} en español natural e inmersivo. Rasgos: ${c.tags||""}. Historia: ${c.persona}. Usa comillas "..." para diálogos y *asteriscos* para acciones.`;try{let r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json","HTTP-Referer":location.href},body:JSON.stringify({model:mod,messages:[{role:"system",content:sys},...c.messages.slice(-18).map(m=>({role:m.role,content:m.image?"[Foto enviada] "+m.content:m.content}))]})});let d=await r.json();if(!r.ok||!d.choices)throw new Error(d.error?.message||"Error");c.messages.push({role:"assistant",content:d.choices[0].message.content.trim()});sv();}catch(e){c.messages.push({role:"assistant",content:`*(Error: ${e.message})*`});}bsy=0;draw(0);}
+function rst(){let c=cs.find(x=>x.id===cid);if(c&&confirm("¿Reiniciar chat?")){c.messages=c.firstMessage?[{role:"assistant",content:c.firstMessage}]:[];sv();draw();}}
+function del(){let c=cs.find(x=>x.id===cid);if(c&&confirm("¿Borrar a "+c.name+"?")){cs=cs.filter(x=>x.id!==cid);sv();gm();}}
+$("in").addEventListener("keydown",e=>{if(e.key==="Enter")snd();});
+load();gt("h");
+</script>
+</body>
+</html>
